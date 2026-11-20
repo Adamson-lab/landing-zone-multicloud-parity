@@ -1,7 +1,7 @@
 # Security policy
 
 ## Reporting
-Report suspected vulnerabilities or accidental disclosures privately to the maintainers (replace with your security contact). Do not open a public issue for security matters.
+Report suspected vulnerabilities or accidental disclosures privately to the maintainers (favouradamson803@gmail.com). Do not open a public issue for security matters.
 
 ## Repository hygiene
 - No credentials, keys, real tenant or account identifiers.
