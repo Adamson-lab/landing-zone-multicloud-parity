@@ -1,0 +1,11 @@
+flowchart LR
+  PR["Pull request"] --> L["fmt and lint"]
+  L --> V["Catalogue schema validation"]
+  V --> T["Unit tests: Python and Rego"]
+  T --> S["Render SCPs and size check"]
+  S --> G["Generated docs in sync check"]
+  G --> M["Merge to main"]
+  M --> PL["Plan per cloud, OIDC credentials"]
+  PL --> AP["Manual approval for production"]
+  AP --> AY["Apply"]
+  AY --> DR["Nightly drift plan"]

@@ -1,0 +1,21 @@
+flowchart LR
+  subgraph AWSL["AWS member accounts"]
+    A1["CloudTrail org trail"]
+    A2["Config"]
+  end
+  subgraph AZL["Azure subscriptions"]
+    Z1["Activity Log"]
+    Z2["Diagnostic settings via Policy"]
+  end
+  subgraph GCL["GCP projects"]
+    G1["Cloud Audit Logs"]
+    G2["Org aggregated sink"]
+  end
+  A1 --> S3["Log Archive account S3, object lock"]
+  A2 --> S3
+  Z1 --> Z2 --> LAW["Central Log Analytics workspace"]
+  G1 --> G2 --> GB["Central log bucket"]
+  S3 --> LAKE["Normalised log lake and SIEM"]
+  LAW --> LAKE
+  GB --> LAKE
+  LAKE --> DET["Detections and audit evidence"]

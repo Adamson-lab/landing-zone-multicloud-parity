@@ -1,0 +1,37 @@
+# Nightly drift detection (GR-023). DISABLED until you set repository variable
+# ENABLE_DRIFT=true and configure OIDC roles/identities per cloud. No static cloud
+# credentials are used or should ever be stored in this repository.
+name: drift-check
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # OIDC federation to the clouds
+
+jobs:
+  plan-aws:
+    if: ${{ vars.ENABLE_DRIFT == 'true' }}
+    runs-on: ubuntu-latest
+    environment: drift-readonly # read-only identity; no approvals needed
+    steps:
+      - uses: actions/checkout@v4
+      - uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: 1.8.5
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DRIFT_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_HOME_REGION }}
+      - name: Plan (exit code 2 means drift)
+        working-directory: infra/environments/example
+        run: |
+          tofu init -input=false
+          tofu plan -input=false -detailed-exitcode -target=module.aws || code=$?
+          if [ "${code:-0}" = "2" ]; then echo "::warning::Drift detected on AWS baseline"; fi
+          [ "${code:-0}" != "1" ]
+  # Add equivalent jobs for Azure (azure/login with OIDC) and GCP
+  # (google-github-actions/auth with Workload Identity Federation).

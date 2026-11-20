@@ -1,0 +1,8 @@
+# Copy to terraform.tfvars. All values below are placeholders.
+jurisdiction                     = "eu"
+aws_target_ids                   = ["ou-xxxx-xxxxxxxx"]
+azure_management_subscription_id = "00000000-0000-0000-0000-000000000000"
+azure_enforce                    = false
+gcp_org_id                       = "123456789012"
+gcp_customer_ids                 = ["C0xxxxxxx"]
+gcp_log_sink_destination         = "logging.googleapis.com/projects/example-logging/locations/global/buckets/org-audit"

@@ -1,0 +1,20 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: weekly}
+  - package-ecosystem: pip
+    directory: /
+    schedule: {interval: weekly}
+  - package-ecosystem: npm
+    directory: /
+    schedule: {interval: weekly}
+  - package-ecosystem: terraform
+    directory: /infra/modules/aws-org-baseline
+    schedule: {interval: weekly}
+  - package-ecosystem: terraform
+    directory: /infra/modules/azure-mg-baseline
+    schedule: {interval: weekly}
+  - package-ecosystem: terraform
+    directory: /infra/modules/gcp-org-baseline
+    schedule: {interval: weekly}

@@ -1,0 +1,20 @@
+sequenceDiagram
+  autonumber
+  actor U as Engineer
+  participant IDP as Entra ID
+  participant IC as AWS IAM Identity Center
+  participant AZ as Azure RBAC
+  participant WIF as GCP Workforce Identity Federation
+  U->>IDP: Sign in with MFA and device check
+  IDP-->>U: Token with group claims
+  par AWS
+    U->>IC: SAML assertion
+    IC-->>U: Short-lived role session via permission set
+  and Azure
+    U->>AZ: Entra token
+    AZ-->>U: Access by group role assignment, PIM for elevation
+  and GCP
+    U->>WIF: OIDC token
+    WIF-->>U: Short-lived federated access to projects
+  end
+  Note over IDP,WIF: Groups provisioned by SCIM. No static cloud credentials for humans.

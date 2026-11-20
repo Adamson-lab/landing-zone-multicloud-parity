@@ -1,0 +1,8 @@
+# Replace the placeholder teams with real GitHub teams.
+*                          @your-org/platform-team
+/catalogues/               @your-org/platform-team @your-org/security-architecture
+/policies/                 @your-org/platform-team @your-org/security-architecture
+/infra/                    @your-org/platform-team
+/docs/04-adr/              @your-org/architecture-review-board
+/docs/12-governance/       @your-org/architecture-review-board
+/principles-and-standards/ @your-org/architecture-review-board

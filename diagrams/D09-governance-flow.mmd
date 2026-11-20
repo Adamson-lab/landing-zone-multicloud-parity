@@ -1,0 +1,11 @@
+flowchart TB
+  S["Change proposal: guardrail, exception or standard"] --> Q{"Impact scope"}
+  Q -->|"Single workload"| E["CCoE lead decides within 5 working days"]
+  Q -->|"Platform wide"| A["Architecture Review Board"]
+  Q -->|"Risk acceptance above medium"| R["CISO risk acceptance with expiry"]
+  A --> D{"Decision"}
+  D -->|"Approve"| P["Record ADR, update catalogue, run audit mode rollout"]
+  D -->|"Reject"| X["Record rationale in ADR as rejected"]
+  E --> P
+  R --> P
+  P --> M["Measure parity score and exception count"]

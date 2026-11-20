@@ -1,0 +1,13 @@
+WARNING: inputs are ILLUSTRATIVE PLACEHOLDERS, not real prices.
+
+| Scenario | Containers | Baseline | Logs | Fixed | Team | Total/month | Total/year | Per container/month |
+|---|---|---|---|---|---|---|---|---|
+| small | 25 | 1,400 | 218 | 3,400 | 37,500 | 42,518 | 510,211 | 1,701 |
+| medium | 150 | 8,400 | 1,306 | 3,400 | 37,500 | 50,606 | 607,267 | 337 |
+| large | 620 | 34,720 | 5,430 | 3,400 | 37,500 | 81,050 | 972,605 | 131 |
+
+Log volume sensitivity (medium scenario, total per month):
+
+- log volume x0.5: 49,953
+- log volume x1.0: 50,606
+- log volume x2.0: 51,911

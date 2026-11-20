@@ -1,0 +1,70 @@
+{
+  "Statement": [
+    {
+      "Action": [
+        "organizations:LeaveOrganization"
+      ],
+      "Effect": "Deny",
+      "Resource": "*",
+      "Sid": "DenyLeaveOrganization"
+    },
+    {
+      "Action": "*",
+      "Condition": {
+        "ArnLike": {
+          "aws:PrincipalArn": [
+            "arn:aws:iam::*:root"
+          ]
+        }
+      },
+      "Effect": "Deny",
+      "Resource": "*",
+      "Sid": "DenyRootUser"
+    },
+    {
+      "Action": [
+        "cloudtrail:StopLogging",
+        "cloudtrail:DeleteTrail",
+        "cloudtrail:UpdateTrail",
+        "cloudtrail:PutEventSelectors",
+        "config:DeleteConfigurationRecorder",
+        "config:DeleteDeliveryChannel",
+        "config:StopConfigurationRecorder"
+      ],
+      "Condition": {
+        "ArnNotLike": {
+          "aws:PrincipalArn": [
+            "arn:aws:iam::*:role/AWSControlTowerExecution",
+            "arn:aws:iam::*:role/aws-controltower-*",
+            "arn:aws:iam::*:role/platform-automation",
+            "arn:aws:iam::*:role/platform-break-glass"
+          ]
+        }
+      },
+      "Effect": "Deny",
+      "Resource": "*",
+      "Sid": "ProtectAuditLogging"
+    },
+    {
+      "Action": [
+        "iam:CreateUser",
+        "iam:CreateAccessKey",
+        "iam:CreateLoginProfile"
+      ],
+      "Condition": {
+        "ArnNotLike": {
+          "aws:PrincipalArn": [
+            "arn:aws:iam::*:role/AWSControlTowerExecution",
+            "arn:aws:iam::*:role/aws-controltower-*",
+            "arn:aws:iam::*:role/platform-automation",
+            "arn:aws:iam::*:role/platform-break-glass"
+          ]
+        }
+      },
+      "Effect": "Deny",
+      "Resource": "*",
+      "Sid": "DenyLongLivedIamCredentials"
+    }
+  ],
+  "Version": "2012-10-17"
+}

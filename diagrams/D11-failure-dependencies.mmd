@@ -1,0 +1,7 @@
+flowchart TB
+  IDP["Entra ID outage"] --> H1["Human access to all clouds degraded: use break-glass"]
+  CI["CI system outage"] --> H2["No vending or baseline change: platform keeps enforcing"]
+  LOG["Log destination unavailable"] --> H3["Audit gap risk: buffered at source, alert within 15 minutes"]
+  POL["Bad policy rollout"] --> H4["Mass deny: staged rollout via audit mode and sandbox first"]
+  STATE["Terraform state loss"] --> H5["Rebuild from versioned state backups and import"]
+  QUOTA["Provider quota hit"] --> H6["Vending delayed: quota monitoring and raise requests"]

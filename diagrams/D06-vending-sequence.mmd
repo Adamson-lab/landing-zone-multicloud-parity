@@ -1,0 +1,20 @@
+sequenceDiagram
+  autonumber
+  actor Req as Requester
+  participant PR as Pull request
+  participant CI as CI pipeline
+  participant OPA as Policy checks
+  participant Ap as Approver
+  participant TF as Apply pipeline
+  participant C as Cloud APIs
+  Req->>PR: Add workload request YAML
+  PR->>CI: Trigger
+  CI->>CI: Schema and business rule validation
+  CI->>OPA: Plan checks for tags and regions
+  OPA-->>CI: Pass or deny with messages
+  CI-->>PR: Report
+  Ap->>PR: Review and approve
+  PR->>TF: Merge to main
+  TF->>C: Create account, subscription or project with baseline
+  C-->>TF: Container IDs
+  TF-->>Req: Notify with identifiers and onboarding guide

@@ -1,0 +1,20 @@
+name: Policy exception request
+description: Request a time-boxed exception to a guardrail
+labels: [exception]
+body:
+  - type: input
+    id: guardrail
+    attributes: {label: Guardrail ID (for example GR-009)}
+    validations: {required: true}
+  - type: textarea
+    id: reason
+    attributes: {label: Business reason and compensating control}
+    validations: {required: true}
+  - type: input
+    id: scope
+    attributes: {label: Narrowest scope (resource, project, account)}
+    validations: {required: true}
+  - type: input
+    id: expiry
+    attributes: {label: Requested expiry date (maximum 90 days)}
+    validations: {required: true}

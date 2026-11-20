@@ -1,0 +1,12 @@
+{
+  "standards": {
+    "required_tag_keys": ["owner", "cost-center", "environment", "data-classification"],
+    "allowed_environments": ["prod", "nonprod", "dev", "sandbox"],
+    "allowed_data_classifications": ["public", "internal", "confidential", "restricted"],
+    "allowed_regions": {
+      "aws": ["eu-west-1", "eu-central-1"],
+      "azure": ["westeurope", "northeurope"],
+      "gcp": ["europe-west1", "europe-west4", "EU", "eu"]
+    }
+  }
+}

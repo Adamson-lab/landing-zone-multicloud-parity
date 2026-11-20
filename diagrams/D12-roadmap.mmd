@@ -1,0 +1,16 @@
+gantt
+  title Landing zone parity roadmap
+  dateFormat YYYY-MM-DD
+  axisFormat %b
+  section Foundation
+  Guardrail catalogue and contract     :a1, 2027-01-04, 30d
+  Policy as code and CI                :a2, after a1, 30d
+  section Guardrails
+  Audit mode rollout to sandbox        :b1, after a2, 30d
+  Enforce in non-prod                  :b2, after b1, 30d
+  Enforce in prod                      :b3, after b2, 30d
+  section Vending
+  Request contract and pipeline        :c1, after a2, 45d
+  Self service pilot                   :c2, after c1, 30d
+  section Operate
+  Drift detection and scorecard        :d1, after b2, 45d

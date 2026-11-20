@@ -1,0 +1,10 @@
+request_id: REQ-0002
+workload_name: analytics-spike
+owner_email: data-lead@example.com
+cost_center: cc-2210
+environment: sandbox
+data_classification: internal
+jurisdiction: eu
+clouds: [gcp]
+monthly_budget_usd: 300
+sandbox_ttl_days: 14

@@ -1,0 +1,11 @@
+request_id: REQ-0001
+workload_name: payments-api
+owner_email: payments-owner@example.com
+cost_center: cc-1042
+environment: prod
+data_classification: restricted
+jurisdiction: eu
+clouds: [aws, azure]
+monthly_budget_usd: 12000
+azure_landing_zone: corp
+internet_ingress: false

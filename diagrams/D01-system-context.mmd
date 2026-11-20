@@ -1,0 +1,42 @@
+flowchart LR
+  subgraph People
+    CCoE["Cloud Center of Excellence"]
+    SEC["Security and Compliance"]
+    FIN["FinOps and Finance"]
+    WL["Workload teams"]
+    AUD["Internal and external auditors"]
+  end
+  subgraph Platform["Multicloud Landing Zone Platform (this repo)"]
+    CAT["Guardrail catalogue and parity model"]
+    IAC["Baseline IaC modules"]
+    POL["Policy as code"]
+    VEND["Container vending contract"]
+  end
+  subgraph Clouds
+    AWS["AWS Organizations and Control Tower"]
+    AZ["Azure management groups and Policy"]
+    GCP["GCP organization and Org Policy"]
+  end
+  IDP["Enterprise IdP: Microsoft Entra ID"]
+  SIEM["Central SIEM and log lake"]
+  ITSM["ITSM and CMDB"]
+  CCoE --> CAT
+  SEC --> CAT
+  FIN --> VEND
+  WL --> VEND
+  AUD --> SIEM
+  CAT --> IAC
+  CAT --> POL
+  IAC --> AWS
+  IAC --> AZ
+  IAC --> GCP
+  VEND --> AWS
+  VEND --> AZ
+  VEND --> GCP
+  IDP --> AWS
+  IDP --> AZ
+  IDP --> GCP
+  AWS --> SIEM
+  AZ --> SIEM
+  GCP --> SIEM
+  VEND --> ITSM

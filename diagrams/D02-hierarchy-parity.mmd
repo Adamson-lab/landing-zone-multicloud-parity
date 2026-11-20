@@ -1,0 +1,22 @@
+flowchart TB
+  subgraph AWSH["AWS"]
+    A0["Organization root"] --> A1["OU Security: Log Archive, Audit"]
+    A0 --> A2["OU Infrastructure: network, shared services"]
+    A0 --> A3["OU Workloads Prod"]
+    A0 --> A4["OU Workloads NonProd"]
+    A0 --> A5["OU Sandbox"]
+    A0 --> A6["OU Suspended"]
+  end
+  subgraph AZH["Azure"]
+    Z0["Tenant root group"] --> Z1["Intermediate root"]
+    Z1 --> Z2["Platform: identity, management, connectivity"]
+    Z1 --> Z3["Landing Zones: corp, online"]
+    Z1 --> Z4["Sandbox"]
+    Z1 --> Z5["Decommissioned"]
+  end
+  subgraph GCH["GCP"]
+    G0["Organization"] --> G1["Folder platform: logging, security, network"]
+    G0 --> G2["Folder workloads-prod"]
+    G0 --> G3["Folder workloads-nonprod"]
+    G0 --> G4["Folder sandbox"]
+  end

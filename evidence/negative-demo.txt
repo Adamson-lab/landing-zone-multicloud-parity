@@ -1,0 +1,14 @@
+# Negative demo: policies applied to a deliberately non-compliant plan
+
+## tagging
+GR-013 aws_s3_bucket.logs has invalid environment 'staging' (allowed: ["prod", "nonprod", "dev", "sandbox"])
+GR-013 aws_s3_bucket.logs is missing required tag/label 'cost-center'
+GR-013 aws_s3_bucket.logs is missing required tag/label 'data-classification'
+GR-013 google_storage_bucket.b has invalid data-classification 'secret'
+
+
+## regions
+GR-001 AWS provider 'aws' uses region 'us-east-1', not in approved list ["eu-west-1", "eu-central-1"]
+GR-001 azurerm_storage_account.sa uses Azure location 'eastus', not in approved list ["westeurope", "northeurope"]
+GR-001 google_storage_bucket.b uses GCP location 'US', not in approved list ["europe-west1", "europe-west4", "EU", "eu"]
+

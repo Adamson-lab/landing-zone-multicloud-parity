@@ -1,0 +1,11 @@
+{
+  "configuration": {"provider_config": {"aws": {"name": "aws", "expressions": {"region": {"constant_value": "us-east-1"}}}}},
+  "resource_changes": [
+    {"address": "aws_s3_bucket.logs", "type": "aws_s3_bucket",
+     "change": {"actions": ["create"], "after": {"tags": {"owner": "payments-owner", "environment": "staging"}}}},
+    {"address": "azurerm_storage_account.sa", "type": "azurerm_storage_account",
+     "change": {"actions": ["create"], "after": {"location": "eastus", "tags": {"owner": "x", "cost-center": "cc-100", "environment": "prod", "data-classification": "internal"}}}},
+    {"address": "google_storage_bucket.b", "type": "google_storage_bucket",
+     "change": {"actions": ["create"], "after": {"location": "US", "labels": {"owner": "x", "cost-center": "cc-100", "environment": "dev", "data-classification": "secret"}}}}
+  ]
+}

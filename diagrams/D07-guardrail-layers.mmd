@@ -1,0 +1,7 @@
+flowchart TB
+  L1["Layer 1 Preventive: SCP, Azure Policy deny, Org Policy constraints"]
+  L2["Layer 2 Baseline: logging, security tooling, budgets, backups deployed at vending"]
+  L3["Layer 3 Detective: Config, Policy compliance, Security Command Center, Defender"]
+  L4["Layer 4 Pipeline: OPA checks on every plan before apply"]
+  L5["Layer 5 Corrective: drift reports, tickets, automated remediation for low risk"]
+  L1 --> L2 --> L3 --> L4 --> L5

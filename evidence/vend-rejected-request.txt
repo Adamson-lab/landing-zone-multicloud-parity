@@ -1,0 +1,4 @@
+FAIL /tmp/bad-request.yaml
+  - R3: prod or restricted workloads require monthly_budget_usd
+  - R4: restricted data with internet ingress requires an approved exception
+  - R5: azure placement needs azure_landing_zone (corp|online)

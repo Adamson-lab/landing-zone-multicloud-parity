@@ -1,0 +1,26 @@
+# ILLUSTRATIVE PLACEHOLDER INPUTS. These are NOT real prices.
+# Replace every value with your own negotiated rates and measured volumes
+# (cloud pricing calculators, billing exports, enterprise agreements).
+illustrative: true
+currency: USD
+scenarios:
+  small:  {containers: {aws: 10,  azure: 10,  gcp: 5}}
+  medium: {containers: {aws: 60,  azure: 60,  gcp: 30}}
+  large:  {containers: {aws: 250, azure: 250, gcp: 120}}
+per_container_monthly:
+  audit_log_gb: 8            # measured control-plane log volume per container
+  security_tooling: 40       # posture + threat detection tooling per container
+  policy_and_config_eval: 6  # config/policy evaluation per container
+  budget_and_backup_baseline: 10
+unit_prices:                 # per GB, per cloud
+  log_ingest_per_gb:  {aws: 0.0, azure: 2.0, gcp: 0.0}
+  log_storage_per_gb_month: {aws: 0.02, azure: 0.03, gcp: 0.02}
+retention_months: 12
+fixed_monthly:
+  automation_runners: 400
+  siem_platform_share: 3000
+team:
+  platform_fte: 3
+  loaded_annual_cost_per_fte: 150000
+sensitivity:
+  log_volume_factors: [0.5, 1.0, 2.0]

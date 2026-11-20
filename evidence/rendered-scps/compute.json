@@ -1,0 +1,35 @@
+{
+  "Statement": [
+    {
+      "Action": [
+        "ec2:RunInstances"
+      ],
+      "Condition": {
+        "StringNotEquals": {
+          "ec2:MetadataHttpTokens": "required"
+        }
+      },
+      "Effect": "Deny",
+      "Resource": [
+        "arn:aws:ec2:*:*:instance/*"
+      ],
+      "Sid": "RequireImdsV2"
+    },
+    {
+      "Action": [
+        "ec2:RunInstances"
+      ],
+      "Condition": {
+        "Bool": {
+          "ec2:AssociatePublicIpAddress": "true"
+        }
+      },
+      "Effect": "Deny",
+      "Resource": [
+        "arn:aws:ec2:*:*:network-interface/*"
+      ],
+      "Sid": "DenyPublicIpOnLaunch"
+    }
+  ],
+  "Version": "2012-10-17"
+}

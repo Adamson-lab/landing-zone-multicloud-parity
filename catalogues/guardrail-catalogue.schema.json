@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Guardrail catalogue",
+  "type": "object",
+  "required": ["schema_version", "guardrails"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "guardrails": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "intent", "type", "severity", "controls", "aws", "azure", "gcp"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^GR-[0-9]{3}$"},
+          "name": {"type": "string", "minLength": 5},
+          "intent": {"type": "string", "minLength": 10},
+          "type": {"enum": ["preventive", "detective", "corrective", "baseline"]},
+          "severity": {"enum": ["low", "medium", "high", "critical"]},
+          "controls": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+          "aws": {"$ref": "#/$defs/cloud"},
+          "azure": {"$ref": "#/$defs/cloud"},
+          "gcp": {"$ref": "#/$defs/cloud"}
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "$defs": {
+    "cloud": {
+      "type": "object",
+      "required": ["parity", "mechanism", "impl"],
+      "properties": {
+        "impl": {"enum": ["module", "managed", "documented"]},
+        "parity": {"enum": ["full", "partial", "custom", "na"]},
+        "mechanism": {"type": "string", "minLength": 5},
+        "notes": {"type": "string"}
+      },
+      "additionalProperties": false
+    }
+  }
+}

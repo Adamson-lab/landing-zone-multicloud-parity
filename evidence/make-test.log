@@ -1,0 +1,16 @@
+# Verification run - 2026-11-20T06:26Z
+tools: Python 3.12.3 | opa 0.68.0 | OpenTofu v1.8.5
+
+## make test
+python3 -m pytest tests -q
+...........................                                              [100%]
+27 passed in 0.13s
+opa check policies
+opa test policies/rego policies/data
+PASS: 16/16
+/tmp/tofu fmt -check -recursive infra
+TF=/tmp/tofu scripts/render_scps.sh
+compute  statements=2 size=  409/5120 OK
+core     statements=4 size= 1153/5120 OK
+regions  statements=1 size=  788/5120 OK
+python3 scripts/build_docs.py --check

@@ -1,0 +1,20 @@
+name: Guardrail proposal
+description: Propose a new guardrail or a change to an existing one
+labels: [guardrail]
+body:
+  - type: textarea
+    id: intent
+    attributes: {label: Intent (cloud-neutral), description: What risk does this control reduce?}
+    validations: {required: true}
+  - type: textarea
+    id: mechanisms
+    attributes: {label: Native mechanisms per cloud, description: AWS / Azure / GCP, and expected parity rating}
+    validations: {required: true}
+  - type: dropdown
+    id: severity
+    attributes: {label: Severity, options: [low, medium, high, critical]}
+    validations: {required: true}
+  - type: textarea
+    id: rollout
+    attributes: {label: Rollout and rollback plan}
+    validations: {required: true}

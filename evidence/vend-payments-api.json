@@ -1,0 +1,21 @@
+{
+  "request_id": "REQ-0001",
+  "tags": {
+    "owner": "payments-owner",
+    "cost-center": "cc-1042",
+    "environment": "prod",
+    "data-classification": "restricted"
+  },
+  "placements": {
+    "aws": {
+      "container": "account",
+      "name": "payments-api-prod",
+      "parent": "Workloads/Prod"
+    },
+    "azure": {
+      "container": "subscription",
+      "name": "payments-api-prod",
+      "management_group": "Landing Zones/Corp"
+    }
+  }
+}

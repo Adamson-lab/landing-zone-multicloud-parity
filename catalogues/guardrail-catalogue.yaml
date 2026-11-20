@@ -1,0 +1,234 @@
+# Cloud-neutral guardrail catalogue. Each guardrail states an INTENT once and maps it
+# to the native mechanism on each cloud, with an honest parity rating.
+#
+# parity ratings:
+#   full    - native mechanism meets the intent without custom build
+#   partial - native mechanism covers part of the intent; residual gap documented
+#   custom  - no native control; needs custom code/policy (tracked as technical debt)
+#   na      - not applicable to this cloud (excluded from the parity score)
+#
+# impl (what THIS repository delivers for that cell):
+#   module     - implemented in infra/modules
+#   managed    - delivered by a managed service or provider default (no code here)
+#   documented - mapping only; nothing implemented in this repo yet
+#
+# NOTE: mechanism names are stable product concepts. Resolve policy/constraint IDs
+# against the live provider before deployment; provider catalogues change.
+schema_version: 1
+guardrails:
+  - id: GR-001
+    name: Restrict deployment regions
+    intent: Workloads can only be created in approved regions.
+    type: preventive
+    severity: high
+    controls: [NIST-800-53:CM-7, NIST-800-53:SA-9, ISO-27001:A.5.23]
+    aws:   {impl: module, parity: full,    mechanism: "SCP with aws:RequestedRegion condition (Control Tower region deny control)", notes: "Global services must be exempted via NotAction list."}
+    azure: {impl: module, parity: full,    mechanism: "Azure Policy 'Allowed locations' and 'Allowed locations for resource groups' (deny) at management group", notes: "Does not cover all global resource types; test per service."}
+    gcp:   {impl: module, parity: full,    mechanism: "Org Policy constraints/gcp.resourceLocations", notes: "Uses value groups (e.g. in:eu-locations); not all services honour location constraints."}
+  - id: GR-002
+    name: Prevent detaching an account/subscription/project from the organization
+    intent: Governed containers cannot be moved out of enterprise control by workload owners.
+    type: preventive
+    severity: critical
+    controls: [NIST-800-53:AC-6, NIST-800-53:CM-5]
+    aws:   {impl: module, parity: full,    mechanism: "SCP denying organizations:LeaveOrganization"}
+    azure: {impl: documented, parity: partial, mechanism: "Entra subscription policies (block leaving/entering directory) plus RBAC on subscription transfer", notes: "Tenant-level setting, not a management group policy."}
+    gcp:   {impl: documented, parity: partial, mechanism: "Restrict resourcemanager.projects.move via IAM deny policy / custom roles", notes: "No dedicated org policy constraint."}
+  - id: GR-003
+    name: Restrict use of the all-powerful identity
+    intent: Root/global-admin/super-admin identities are not used for daily work and are monitored.
+    type: preventive
+    severity: critical
+    controls: [NIST-800-53:AC-2, NIST-800-53:AC-6, CIS-AWS:1.7]
+    aws:   {impl: module, parity: full,    mechanism: "SCP denying actions by the root principal in member accounts; root MFA enforced; alert on root login"}
+    azure: {impl: documented, parity: partial, mechanism: "PIM for Global Administrator, break-glass accounts excluded from Conditional Access but alerted on", notes: "Control sits in Entra, outside the resource hierarchy."}
+    gcp:   {impl: documented, parity: partial, mechanism: "Super admin accounts limited, hardware security keys, alert on super admin activity", notes: "Controlled in Cloud Identity/Workspace admin."}
+  - id: GR-004
+    name: Protect audit logging from tampering
+    intent: Workload owners cannot disable, redirect or delete audit logging.
+    type: preventive
+    severity: critical
+    controls: [NIST-800-53:AU-9, NIST-800-53:AU-12, CIS-AWS:3.1]
+    aws:   {impl: module, parity: full,    mechanism: "SCP denying cloudtrail:StopLogging/DeleteTrail and config recorder changes"}
+    azure: {impl: documented, parity: partial, mechanism: "Policy (DeployIfNotExists) for diagnostic settings plus resource locks on the Log Analytics workspace", notes: "Subscription Owners can still delete diagnostic settings unless blocked by deny policy."}
+    gcp:   {impl: documented, parity: full,    mechanism: "Organization-level aggregated log sink (include_children) not editable from child projects; _Required bucket is locked", notes: "Protect the sink destination project with its own folder-level policy."}
+  - id: GR-005
+    name: Centralize audit logs
+    intent: Control-plane audit logs from every container land in a dedicated, access-restricted store.
+    type: baseline
+    severity: high
+    controls: [NIST-800-53:AU-2, NIST-800-53:AU-6, NIST-800-53:AU-11, ISO-27001:A.8.15]
+    aws:   {impl: managed, parity: full,    mechanism: "Organization CloudTrail to S3 in Log Archive account (Control Tower baseline)"}
+    azure: {impl: documented, parity: full,    mechanism: "Activity Log export via diagnostic settings (DeployIfNotExists initiative) to central Log Analytics workspace"}
+    gcp:   {impl: module, parity: full,    mechanism: "google_logging_organization_sink with include_children to a central log bucket or BigQuery dataset"}
+  - id: GR-006
+    name: Block public object storage
+    intent: Object/blob storage cannot be made publicly readable by workload owners.
+    type: preventive
+    severity: critical
+    controls: [NIST-800-53:AC-3, NIST-800-53:SC-7, CIS-AWS:2.1.4]
+    aws:   {impl: documented, parity: full,    mechanism: "S3 Block Public Access at account level plus SCP denying its removal"}
+    azure: {impl: module, parity: full,    mechanism: "Azure Policy denying storage accounts with allowBlobPublicAccess enabled"}
+    gcp:   {impl: module, parity: full,    mechanism: "Org Policy constraints/storage.publicAccessPrevention"}
+  - id: GR-007
+    name: Encryption at rest by default
+    intent: Data at rest is encrypted; sensitive tiers require customer-managed keys.
+    type: baseline
+    severity: high
+    controls: [NIST-800-53:SC-28, ISO-27001:A.8.24]
+    aws:   {impl: documented, parity: full,    mechanism: "EBS default encryption per region; Config rules for RDS/S3 encryption; KMS key policies"}
+    azure: {impl: documented, parity: full,    mechanism: "Platform-managed keys by default; Policy requiring customer-managed keys for regulated tiers"}
+    gcp:   {impl: documented, parity: full,    mechanism: "Google-default encryption; Org Policy constraints/gcp.restrictNonCmekServices for CMEK-required services"}
+  - id: GR-008
+    name: Encryption in transit for storage
+    intent: Storage endpoints reject unencrypted transport.
+    type: preventive
+    severity: medium
+    controls: [NIST-800-53:SC-8, ISO-27001:A.8.24]
+    aws:   {impl: documented, parity: partial, mechanism: "Config rule s3-bucket-ssl-requests-only; bucket policy aws:SecureTransport", notes: "Bucket-level, not organization-level enforcement."}
+    azure: {impl: module, parity: full,    mechanism: "Azure Policy 'Secure transfer to storage accounts should be enabled' (deny)"}
+    gcp:   {impl: managed, parity: full,    mechanism: "TLS enforced on Google APIs by default"}
+  - id: GR-009
+    name: No public IP on compute by default
+    intent: Virtual machines are not directly internet-addressable unless explicitly exempted.
+    type: preventive
+    severity: high
+    controls: [NIST-800-53:SC-7, CIS-AWS:5.2]
+    aws:   {impl: module, parity: partial, mechanism: "SCP denying ec2:RunInstances when ec2:AssociatePublicIpAddress is true; Config rule for existing instances", notes: "Elastic IPs and ENIs need separate statements."}
+    azure: {impl: module, parity: full,    mechanism: "Azure Policy 'Network interfaces should not have public IPs' (deny)"}
+    gcp:   {impl: module, parity: full,    mechanism: "Org Policy constraints/compute.vmExternalIpAccess"}
+  - id: GR-010
+    name: No long-lived workload credentials
+    intent: Humans and workloads authenticate with short-lived, federated credentials, not static keys.
+    type: preventive
+    severity: critical
+    controls: [NIST-800-53:IA-5, CIS-AWS:1.14]
+    aws:   {impl: module, parity: partial, mechanism: "SCP denying iam:CreateAccessKey/CreateUser; Identity Center for humans; OIDC roles for CI", notes: "Legacy IAM users must be inventoried and exempted explicitly."}
+    azure: {impl: documented, parity: partial, mechanism: "Entra app management policies limiting secrets; managed identities; workload identity federation", notes: "Not enforceable through the resource hierarchy."}
+    gcp:   {impl: module, parity: full,    mechanism: "Org Policy constraints/iam.disableServiceAccountKeyCreation and iam.disableServiceAccountKeyUpload; Workload Identity Federation"}
+  - id: GR-011
+    name: Instance metadata service hardening
+    intent: Metadata credential theft via SSRF is mitigated.
+    type: preventive
+    severity: high
+    controls: [NIST-800-53:SC-7, NIST-800-53:AC-4]
+    aws:   {impl: module, parity: full,    mechanism: "SCP requiring ec2:MetadataHttpTokens=required; Config rule ec2-imdsv2-check"}
+    azure: {impl: documented, parity: na,      mechanism: "IMDS requires a Metadata header by design", notes: "Monitor via Defender for Cloud recommendations."}
+    gcp:   {impl: documented, parity: na,      mechanism: "Metadata server requires Metadata-Flavor header by design"}
+  - id: GR-012
+    name: Centralized administrative access to compute
+    intent: Administrative shell access is identity-bound and logged, not via shared SSH keys.
+    type: preventive
+    severity: medium
+    controls: [NIST-800-53:AC-17, NIST-800-53:AU-12]
+    aws:   {impl: documented, parity: partial, mechanism: "SSM Session Manager with session logging; SCP limiting key-pair based access", notes: "No single org-wide switch."}
+    azure: {impl: documented, parity: partial, mechanism: "Entra ID login extension plus Azure Bastion; Policy to audit extension presence"}
+    gcp:   {impl: module, parity: full,    mechanism: "Org Policy constraints/compute.requireOsLogin"}
+  - id: GR-013
+    name: Mandatory tagging / labeling
+    intent: Every resource carries owner, cost-center, environment and data-classification metadata.
+    type: preventive
+    severity: medium
+    controls: [NIST-800-53:CM-8, ISO-27001:A.5.9]
+    aws:   {impl: documented, parity: partial, mechanism: "Organizations tag policies plus SCP conditions on aws:RequestTag for key resource types", notes: "Tag policy enforcement covers only supported resource types."}
+    azure: {impl: module, parity: full,    mechanism: "Azure Policy 'Require a tag on resources' (deny) and 'Inherit a tag from the resource group' (modify)"}
+    gcp:   {impl: documented, parity: custom,  mechanism: "Labels are not enforceable natively; use Resource Manager tags with custom org policy constraints plus CI policy-as-code (this repo: policies/rego/tagging.rego)"}
+  - id: GR-014
+    name: Budget and spend alerting per container
+    intent: Every account/subscription/project has a budget and alerts at defined thresholds.
+    type: baseline
+    severity: medium
+    controls: [NIST-800-53:SA-2, FinOps:Govern]
+    aws:   {impl: documented, parity: full,    mechanism: "AWS Budgets per account via vending baseline"}
+    azure: {impl: documented, parity: full,    mechanism: "Cost Management budgets per subscription"}
+    gcp:   {impl: documented, parity: full,    mechanism: "google_billing_budget per project"}
+  - id: GR-015
+    name: Central security findings aggregation
+    intent: Threat detection and posture findings from all containers are aggregated into one view.
+    type: detective
+    severity: high
+    controls: [NIST-800-53:SI-4, NIST-800-53:CA-7, ISO-27001:A.8.16]
+    aws:   {impl: documented, parity: full,    mechanism: "Security Hub and GuardDuty with delegated administrator and auto-enrolment"}
+    azure: {impl: documented, parity: full,    mechanism: "Defender for Cloud at management group scope; Sentinel for SIEM"}
+    gcp:   {impl: documented, parity: full,    mechanism: "Security Command Center at organization level"}
+  - id: GR-016
+    name: No default network
+    intent: Default permissive networks are removed or never created.
+    type: preventive
+    severity: medium
+    controls: [NIST-800-53:SC-7, CIS-GCP:3.1]
+    aws:   {impl: documented, parity: custom,  mechanism: "Delete default VPCs in every enabled region via vending automation", notes: "Control Tower does not remove default VPCs; AFT customizations can."}
+    azure: {impl: documented, parity: na,      mechanism: "No default virtual network is created"}
+    gcp:   {impl: module, parity: full,    mechanism: "Org Policy constraints/compute.skipDefaultNetworkCreation"}
+  - id: GR-017
+    name: Restrict identity principals to approved domains
+    intent: Only enterprise-controlled identities can receive permissions.
+    type: preventive
+    severity: high
+    controls: [NIST-800-53:AC-2, NIST-800-53:AC-21]
+    aws:   {impl: documented, parity: partial, mechanism: "IAM Access Analyzer for external access findings; SCP/RCP conditions on principal org ID", notes: "Detective-leaning."}
+    azure: {impl: documented, parity: partial, mechanism: "Entra external collaboration settings; Policy auditing guest role assignments"}
+    gcp:   {impl: module, parity: full,    mechanism: "Org Policy constraints/iam.allowedPolicyMemberDomains"}
+  - id: GR-018
+    name: Enforce multi-factor authentication
+    intent: All human access requires phishing-resistant or at minimum multi-factor authentication.
+    type: preventive
+    severity: critical
+    controls: [NIST-800-53:IA-2, CIS-AWS:1.10]
+    aws:   {impl: documented, parity: full,    mechanism: "MFA enforced at the external IdP; Identity Center for all human access"}
+    azure: {impl: documented, parity: full,    mechanism: "Entra Conditional Access requiring MFA / authentication strength"}
+    gcp:   {impl: documented, parity: full,    mechanism: "2-Step Verification enforcement in Cloud Identity/Workspace; federated IdP MFA"}
+  - id: GR-019
+    name: Backup baseline
+    intent: Production data stores are covered by a central backup policy with immutability.
+    type: baseline
+    severity: high
+    controls: [NIST-800-53:CP-9, ISO-27001:A.8.13]
+    aws:   {impl: documented, parity: full,    mechanism: "AWS Backup via Organizations backup policies with vault lock"}
+    azure: {impl: documented, parity: full,    mechanism: "Azure Backup policy assigned via DeployIfNotExists; immutable vaults"}
+    gcp:   {impl: documented, parity: partial, mechanism: "Backup and DR Service plus per-service backup settings", notes: "No organization-wide backup policy object."}
+  - id: GR-020
+    name: Protect platform resources from deletion
+    intent: Baseline roles, networks, logs and keys cannot be deleted by workload owners.
+    type: preventive
+    severity: high
+    controls: [NIST-800-53:CM-5, NIST-800-53:AC-6]
+    aws:   {impl: documented, parity: full,    mechanism: "SCP denying modification of platform-owned IAM roles and baseline stacks"}
+    azure: {impl: documented, parity: partial, mechanism: "Resource locks and Policy deny; deny assignments only via managed offerings", notes: "Locks are resource-scoped; subscription Owners can remove locks."}
+    gcp:   {impl: documented, parity: partial, mechanism: "IAM deny policies and liens on platform projects"}
+  - id: GR-021
+    name: Sandbox spend cap and expiry
+    intent: Experimental environments have hard cost limits and automatic expiry.
+    type: corrective
+    severity: medium
+    controls: [FinOps:Optimize]
+    aws:   {impl: documented, parity: custom,  mechanism: "Budget actions plus scheduled cleanup automation"}
+    azure: {impl: documented, parity: custom,  mechanism: "Budget action groups plus scheduled cleanup automation"}
+    gcp:   {impl: documented, parity: custom,  mechanism: "Budget to Pub/Sub to function that disables billing or deletes the project"}
+  - id: GR-022
+    name: Governed container vending with baseline
+    intent: New accounts/subscriptions/projects are created only through a pipeline that applies the baseline.
+    type: baseline
+    severity: high
+    controls: [NIST-800-53:CM-2, NIST-800-53:CM-3]
+    aws:   {impl: managed, parity: full,    mechanism: "Control Tower Account Factory / Account Factory for Terraform"}
+    azure: {impl: documented, parity: full,    mechanism: "Subscription vending module with alias creation and baseline deployment"}
+    gcp:   {impl: documented, parity: full,    mechanism: "Project factory module (Cloud Foundation Toolkit / Fabric FAST)"}
+  - id: GR-023
+    name: Drift detection
+    intent: Divergence from the baseline is detected and reported within 24 hours.
+    type: detective
+    severity: medium
+    controls: [NIST-800-53:CM-3, NIST-800-53:CA-7]
+    aws:   {impl: managed, parity: full,    mechanism: "Control Tower drift detection plus scheduled terraform plan"}
+    azure: {impl: documented, parity: partial, mechanism: "Azure Policy compliance state plus scheduled terraform plan", notes: "Policy does not detect all non-policy configuration drift."}
+    gcp:   {impl: documented, parity: custom,  mechanism: "Cloud Asset Inventory feeds plus scheduled terraform plan"}
+  - id: GR-024
+    name: Data residency and sovereignty
+    intent: Regulated data stays in approved jurisdictions with demonstrable controls.
+    type: preventive
+    severity: critical
+    controls: [GDPR:Art.44, NIST-800-53:SA-9, ISO-27001:A.5.34]
+    aws:   {impl: module, parity: full,    mechanism: "Control Tower region deny and data residency controls; European Sovereign Cloud for stricter needs"}
+    azure: {impl: module, parity: full,    mechanism: "Allowed locations policy; Sovereign Landing Zone with Sovereignty Baseline policy initiatives"}
+    gcp:   {impl: module, parity: full,    mechanism: "Assured Workloads with resourceLocations constraint"}
