@@ -63,7 +63,7 @@ def test_schema_rejects_unknown_field_and_bad_pattern():
 
 def test_resolve_prod_two_clouds():
     out = vend.resolve(PROD)
-    assert out["placements"]["aws"] == {"container": "account", "name": "payments-api-prod", "parent": "Workloads/Prod"}
+    assert out["placements"]["aws"] == {"container": "account", "name": "payments-api-prod", "parent": "Workloads-Prod"}
     assert out["placements"]["azure"]["management_group"] == "Landing Zones/Corp"
     assert out["tags"]["data-classification"] == "restricted"
     assert set(out["tags"]) == {"owner", "cost-center", "environment", "data-classification"}

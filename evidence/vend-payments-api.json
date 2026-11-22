@@ -10,7 +10,7 @@
     "aws": {
       "container": "account",
       "name": "payments-api-prod",
-      "parent": "Workloads/Prod"
+      "parent": "Workloads-Prod"
     },
     "azure": {
       "container": "subscription",

@@ -53,7 +53,7 @@ Full set of 12 views: [docs/03-architecture-views/architecture-views.md](docs/03
 ## 5. Scope
 
 - **In scope:** hierarchy, preventive and detective guardrails, audit logging, tagging standard, region/residency controls, container vending contract, parity scoring, governance, cost model structure.
-- **Out of scope:** workload networking hub design (project 2 in the portfolio), full SIEM build, application landing zones, on-premises integration.
+- **Out of scope:** workload networking hub design (a later project in the portfolio list), full SIEM build, application landing zones, on-premises integration.
 - **Assumptions:** an enterprise Entra ID tenant exists; the organization already has an AWS Organization, an Azure tenant and a GCP organization; a platform team of about three engineers.
 
 ## 6. Technology stack and why

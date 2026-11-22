@@ -20,9 +20,10 @@ ROOT = Path(__file__).resolve().parent.parent
 SCHEMA = ROOT / "vending/request.schema.json"
 SANDBOX_MAX_BUDGET = 500
 
-# environment -> placement per cloud (names match the baseline modules)
+# environment -> placement per cloud. AWS values are flat, Control Tower registered OU names
+# (Account Factory expects registered OU names, not nested paths).
 PLACEMENT = {
-    "aws": {"prod": "Workloads/Prod", "nonprod": "Workloads/NonProd", "dev": "Workloads/NonProd", "sandbox": "Sandbox"},
+    "aws": {"prod": "Workloads-Prod", "nonprod": "Workloads-NonProd", "dev": "Workloads-NonProd", "sandbox": "Sandbox"},
     "gcp": {"prod": "workloads-prod", "nonprod": "workloads-nonprod", "dev": "workloads-nonprod", "sandbox": "sandbox"},
 }
 

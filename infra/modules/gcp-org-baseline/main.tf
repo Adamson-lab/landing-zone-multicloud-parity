@@ -15,7 +15,7 @@ locals {
     "sql.restrictPublicIp"                 = "GR-009"
   }
 
-  folders = ["platform", "workloads-prod", "workloads-nonprod", "sandbox"]
+  folders = ["platform", "workloads-prod", "workloads-nonprod", "sandbox", "decommissioned"]
 }
 
 # --------------------------------------------------------------- hierarchy

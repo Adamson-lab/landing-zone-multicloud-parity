@@ -1,10 +1,7 @@
-# Verification run - 2026-11-20T06:26Z
-tools: Python 3.12.3 | opa 0.68.0 | OpenTofu v1.8.5
-
-## make test
+# Verification run - 2026-11-21T18:41Z (after project 2 follow-up patch)
 python3 -m pytest tests -q
 ...........................                                              [100%]
-27 passed in 0.13s
+27 passed in 0.21s
 opa check policies
 opa test policies/rego policies/data
 PASS: 16/16

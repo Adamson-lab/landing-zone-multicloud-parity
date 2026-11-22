@@ -9,4 +9,4 @@
 | Later | Subscription and project vending automation behind the request contract | Complete GR-022 across clouds |
 | Later | Decommissioning workflow and sandbox expiry automation (GR-021) | Close capability map gaps |
 | Later | Scorecard dashboard from catalogue and cloud inventory | Governance reporting |
-| Later | Project 2: network hub parity (links to this landing zone) | Portfolio sequence |
+| Later | Project 2: multicloud vending machine (`vending-machine-multicloud-backstage`), which consumes this landing zone's management group and folder outputs | Portfolio sequence |

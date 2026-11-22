@@ -98,6 +98,7 @@ flowchart TB
     G0 --> G2["Folder workloads-prod"]
     G0 --> G3["Folder workloads-nonprod"]
     G0 --> G4["Folder sandbox"]
+    G0 --> G5["Folder decommissioned"]
   end
 ```
 
