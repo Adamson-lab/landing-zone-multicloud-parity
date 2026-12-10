@@ -37,7 +37,7 @@ jobs:
           opa check policies
           opa test policies/rego policies/data -v
 
-      - uses: opentofu/setup-opentofu@v1
+      - uses: opentofu/setup-opentofu@v2
         with:
           tofu_version: 1.8.5
           tofu_wrapper: false
